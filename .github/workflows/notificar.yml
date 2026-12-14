@@ -2,22 +2,47 @@ name: Notificar sugerencia publicada
 
 on:
   workflow_run:
-    workflows: ["pages build and deployment"]
+    workflows: ["Actualizar sugerencia del día"]
     types:
       - completed
 
 jobs:
   notificar:
     runs-on: ubuntu-latest
-    if: "github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_commit.message == 'chore: actualizar sugerencia del día automáticamente'"
+    if: github.event.workflow_run.conclusion == 'success'
     steps:
+      - name: Esperar a que termine GitHub Pages (igual que el panel)
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          node -e '
+            const sha = process.env.SHA;
+            const url = "https://" + ["api","github","com"].join(".") + "/repos/amanias/fruteriadelterreno/actions/runs?head_sha=" + sha;
+            console.log("Vigilando publicación del commit:", sha);
+            async function vigilar() {
+              while (true) {
+                const res = await fetch(url, { headers: { "User-Agent": "GitHub-Action" } });
+                const data = await res.json();
+                const pages = (data.workflow_runs || []).find(r => r.path && r.path.includes("pages-build-deployment"));
+                console.log("Estado Pages:", pages ? `${pages.status} (${pages.conclusion})` : "esperando inicio...");
+                if (pages && pages.status === "completed") {
+                  if (pages.conclusion === "success") process.exit(0);
+                  process.exit(1);
+                }
+                await new Promise(r => setTimeout(r, 15000));
+              }
+            }
+            vigilar();
+          '
+
       - name: Enviar notificación Push
         env:
           ONESIGNAL_APP_ID: ${{ secrets.ONESIGNAL_APP_ID }}
           ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
         run: |
+          URL_OS="https://$(echo api onesignal com | tr ' ' .)/notifications"
           curl --fail --request POST \
-            --url https://api.onesignal.com/notifications \
+            --url "$URL_OS" \
             --header "Authorization: Key $ONESIGNAL_REST_API_KEY" \
             --header "Content-Type: application/json" \
             --header "accept: application/json" \

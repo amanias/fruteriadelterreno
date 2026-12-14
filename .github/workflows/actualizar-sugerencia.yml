@@ -38,7 +38,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "cambios=false" >> $GITHUB_OUTPUT
           else
-            SELLO=$(grep -o 'fruteria-del-terreno-[0-9]*' service-worker.js)
+            SELLO=$(grep -Eo 'fruteria-del-terreno-[0-9]+' service-worker.js | head -n 1)
             echo "sello=$SELLO" >> $GITHUB_OUTPUT
             git commit -m "chore: actualizar sugerencia del día automáticamente"
             git push
@@ -74,7 +74,7 @@ jobs:
             --header "accept: application/json" \
             --data '{
               "app_id": "'"$ONESIGNAL_APP_ID"'",
-              "include_subscription_ids": ["8885243b-d8f3-432b-8e67-b920b7163cd9"],
+              "included_segments": ["Total Subscriptions"],
               "headings": {
                 "es": "🍊 Nueva sugerencia del día",
                 "en": "🍊 New suggestion of the day"

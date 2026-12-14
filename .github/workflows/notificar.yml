@@ -11,23 +11,27 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event.workflow_run.conclusion == 'success'
     steps:
-      - name: Esperar a que termine GitHub Pages (igual que el panel)
-        env:
-          SHA: ${{ github.event.workflow_run.head_sha }}
+      - name: Esperar a que termine la cola de publicación
         run: |
           node -e '
-            const sha = process.env.SHA;
-            const url = "https://" + ["api","github","com"].join(".") + "/repos/amanias/fruteriadelterreno/actions/runs?head_sha=" + sha;
-            console.log("Vigilando publicación del commit:", sha);
+            const url = "https://" + ["api","github","com"].join(".") + "/repos/amanias/fruteriadelterreno/actions/runs?branch=main&per_page=10";
             async function vigilar() {
               while (true) {
-                const res = await fetch(url, { headers: { "User-Agent": "GitHub-Action" } });
-                const data = await res.json();
-                const pages = (data.workflow_runs || []).find(r => r.path && r.path.includes("pages-build-deployment"));
-                console.log("Estado Pages:", pages ? `${pages.status} (${pages.conclusion})` : "esperando inicio...");
-                if (pages && pages.status === "completed") {
-                  if (pages.conclusion === "success") process.exit(0);
-                  process.exit(1);
+                try {
+                  const res = await fetch(url, { headers: { "User-Agent": "GitHub-Action" } });
+                  const data = await res.json();
+                  const runs = (data.workflow_runs || []).filter(r => !r.path.includes("notificar.yml"));
+                  const hayPendientes = runs.some(r => r.status !== "completed");
+                  const ultimoPages = runs.find(r => r.path && r.path.includes("pages-build-deployment"));
+
+                  console.log("Pendientes:", hayPendientes, "| Último Pages:", ultimoPages ? `${ultimoPages.status} (${ultimoPages.conclusion})` : "ninguno");
+
+                  if (!hayPendientes && ultimoPages && ultimoPages.conclusion === "success") {
+                    console.log("¡Todo publicado en la web!");
+                    process.exit(0);
+                  }
+                } catch (e) {
+                  console.log("Reintentando consulta a GitHub...");
                 }
                 await new Promise(r => setTimeout(r, 15000));
               }

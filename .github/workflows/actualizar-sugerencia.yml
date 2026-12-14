@@ -30,58 +30,9 @@ jobs:
         run: node scripts/actualizar.js
 
       - name: Guardar cambios en el repositorio
-        id: guardar
         run: |
           git config --local user.email "bot@fruteriadelterreno.com"
           git config --local user.name "Robot Frutería"
           git add -A
-          if git diff --cached --quiet; then
-            echo "cambios=false" >> $GITHUB_OUTPUT
-          else
-            SELLO=$(grep -Eo 'fruteria-del-terreno-[0-9]+' service-worker.js | head -n 1)
-            echo "sello=$SELLO" >> $GITHUB_OUTPUT
-            git commit -m "chore: actualizar sugerencia del día automáticamente"
-            git push
-            echo "cambios=true" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Esperar a que la web pública tenga el sello nuevo
-        if: steps.guardar.outputs.cambios == 'true'
-        run: |
-          SELLO_ESPERADO="${{ steps.guardar.outputs.sello }}"
-          echo "Esperando a que se publique el sello: $SELLO_ESPERADO"
-          for i in $(seq 1 360); do
-            if curl -s "https://fruteriadelterreno.com/service-worker.js?t=$(date +%s)" | grep -q "$SELLO_ESPERADO"; then
-              echo "¡Sello nuevo publicado en la web!"
-              exit 0
-            fi
-            echo "Todavía no está publicado (intento $i/360). Esperando 30s..."
-            sleep 30
-          done
-          echo "Tiempo máximo de espera agotado (3 horas)."
-          exit 1
-
-      - name: Enviar notificación Push de prueba (solo a mi móvil)
-        if: steps.guardar.outputs.cambios == 'true'
-        env:
-          ONESIGNAL_APP_ID: ${{ secrets.ONESIGNAL_APP_ID }}
-          ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
-        run: |
-          curl --fail --request POST \
-            --url https://api.onesignal.com/notifications \
-            --header "Authorization: Key $ONESIGNAL_REST_API_KEY" \
-            --header "Content-Type: application/json" \
-            --header "accept: application/json" \
-            --data '{
-              "app_id": "'"$ONESIGNAL_APP_ID"'",
-              "included_segments": ["Total Subscriptions"],
-              "headings": {
-                "es": "🍊 Nueva sugerencia del día",
-                "en": "🍊 New suggestion of the day"
-              },
-              "contents": {
-                "es": "Ya tienes disponible la recomendación fresca de hoy en Frutería del Terreno.",
-                "en": "Today’s fresh recommendation is now available at Frutería del Terreno."
-              },
-              "url": "https://fruteriadelterreno.com"
-            }'          
+          git commit -m "chore: actualizar sugerencia del día automáticamente" || exit 0
+          git push

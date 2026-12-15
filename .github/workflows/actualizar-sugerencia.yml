@@ -104,12 +104,12 @@ jobs:
               "app_id": "'"$ONESIGNAL_APP_ID"'",
               "included_segments": ["Sugerencias"],
               "headings": {
-                "es": "🍊 Nueva sugerencia del día",
-                "en": "🍊 New suggestion of the day"
+                "es": "🍊 Sugerencia del día",
+                "en": "🍊 Today's pick!"
               },
               "contents": {
                 "es": "Ya tienes disponible la recomendación fresca de hoy en Frutería del Terreno.",
-                "en": "Today’s fresh recommendation is now available at Frutería del Terreno."
+                "en": "The fresh recommendation for today is now available at Frutería del Terreno."
               },
               "url": "https://fruteriadelterreno.com"
             }'        

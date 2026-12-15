@@ -2,60 +2,18 @@ name: Notificar sugerencia publicada
 
 on:
   workflow_run:
-    workflows: ["Actualizar sugerencia del día"]
+    workflows: ["pages build and deployment"]
     types:
       - completed
 
 jobs:
   notificar:
     runs-on: ubuntu-latest
-    if: github.event.workflow_run.conclusion == 'success'
+    if: >
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      contains(github.event.workflow_run.head_commit.message, 'actualizar sugerencia')
     steps:
-      - name: Esperar a que termine la publicación real del commit
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}
-        run: |
-          node -e '
-            const host = ["api", "github", "com"].join(".");
-            const url = `https://${host}/repos/amanias/fruteriadelterreno/actions/runs?head_sha=${process.env.COMMIT_SHA}`;
-            
-            async function vigilar() {
-              while (true) {
-                try {
-                  const res = await fetch(url, {
-                    headers: {
-                      "User-Agent": "GitHub-Action",
-                      "Authorization": `Bearer ${process.env.GH_TOKEN}`,
-                      "Accept": "application/vnd.github+json"
-                    }
-                  });
-                  const data = await res.json();
-                  const runs = (data.workflow_runs || []).filter(r => !r.path.includes("notificar.yml"));
-                  
-                  const hayPendientes = runs.some(r => r.status !== "completed");
-                  const pagesRun = runs.find(r => r.path && r.path.includes("pages-build-deployment"));
-
-                  console.log(`Commit ${process.env.COMMIT_SHA.slice(0,7)} | Pendientes: ${hayPendientes} | Pages: ${pagesRun ? `${pagesRun.status} (${pagesRun.conclusion})` : "esperando inicio..."}`);
-
-                  if (!hayPendientes && pagesRun && pagesRun.conclusion === "success") {
-                    console.log("¡Todo publicado en la web para este commit!");
-                    process.exit(0);
-                  }
-
-                  if (pagesRun && pagesRun.status === "completed" && pagesRun.conclusion !== "success") {
-                    console.error("El despliegue de Pages falló. Cancelando notificación.");
-                    process.exit(1);
-                  }
-                } catch (e) {
-                  console.log("Reintentando consulta a GitHub...");
-                }
-                await new Promise(r => setTimeout(r, 15000));
-              }
-            }
-            vigilar();
-          '
-
       - name: Enviar notificación Push
         env:
           ONESIGNAL_APP_ID: ${{ secrets.ONESIGNAL_APP_ID }}

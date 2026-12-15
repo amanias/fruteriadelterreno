@@ -52,7 +52,7 @@ jobs:
             --header "accept: application/json" \
             --data '{
               "app_id": "'"$ONESIGNAL_APP_ID"'",
-              "included_segments": ["Total Subscriptions"],
+              "included_segments": ["Sugerencias"],
               "headings": {
                 "es": "🍊 Nueva sugerencia del día",
                 "en": "🍊 New suggestion of the day"

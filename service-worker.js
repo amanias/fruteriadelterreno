@@ -1,4 +1,4 @@
-const CACHE_NAME = "fruteria-del-terreno-20261215030057";
+const CACHE_NAME = "fruteria-del-terreno-20261215030603";
 const APP_SHELL = [
   "./",
   "./index.html",

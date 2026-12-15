@@ -105,7 +105,7 @@ jobs:
               "included_segments": ["Sugerencias"],
               "headings": {
                 "es": "🍊 Sugerencia del día",
-                "en": "🍊 Today's pick!"
+                "en": "🍊 Fresh pick today"
               },
               "contents": {
                 "es": "Ya tienes disponible la recomendación fresca de hoy en Frutería del Terreno.",

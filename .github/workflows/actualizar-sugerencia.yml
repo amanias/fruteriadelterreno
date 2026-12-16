@@ -28,88 +28,11 @@ jobs:
 
       - name: Convertir foto y actualizar HTML
         run: node scripts/actualizar.js
-        
+
       - name: Guardar cambios en el repositorio
-        id: guardar
         run: |
           git config --local user.email "bot@fruteriadelterreno.com"
           git config --local user.name "Robot Frutería"
           git add -A
-          if git diff --staged --quiet; then
-            echo "sin_cambios=true" >> $GITHUB_OUTPUT
-          else
-            git commit -m "chore: actualizar sugerencia del día automáticamente"
-            git push
-            echo "sha_final=$(git rev-parse HEAD)" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Esperar a que GitHub Pages publique el cambio
-        if: steps.guardar.outputs.sin_cambios != 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SHA_FINAL: ${{ steps.guardar.outputs.sha_final }}
-        run: |
-          node -e '
-            const host = ["api", "github", "com"].join(".");
-            const url = `https://${host}/repos/amanias/fruteriadelterreno/actions/runs?head_sha=${process.env.SHA_FINAL}`;
-            
-            async function esperarPages() {
-              for (let i = 0; i < 40; i++) {
-                try {
-                  const res = await fetch(url, {
-                    headers: {
-                      "User-Agent": "GitHub-Action",
-                      "Authorization": `Bearer ${process.env.GH_TOKEN}`,
-                      "Accept": "application/vnd.github+json"
-                    }
-                  });
-                  const data = await res.json();
-                  const pagesRun = (data.workflow_runs || []).find(r => r.path && r.path.includes("pages-build-deployment"));
-
-                  console.log(`Commit ${process.env.SHA_FINAL.slice(0,7)} | Pages: ${pagesRun ? `${pagesRun.status} (${pagesRun.conclusion})` : "esperando inicio..."}`);
-
-                  if (pagesRun && pagesRun.status === "completed") {
-                    if (pagesRun.conclusion === "success") {
-                      console.log("¡Web actualizada con éxito!");
-                      process.exit(0);
-                    } else {
-                      console.error("El despliegue de Pages falló.");
-                      process.exit(1);
-                    }
-                  }
-                } catch (e) {
-                  console.log("Reintentando consulta...");
-                }
-                await new Promise(r => setTimeout(r, 10000));
-              }
-              console.log("Tiempo de espera agotado.");
-              process.exit(1);
-            }
-            esperarPages();
-          '
-
-      - name: Enviar notificación Push
-        if: steps.guardar.outputs.sin_cambios != 'true'
-        env:
-          ONESIGNAL_APP_ID: ${{ secrets.ONESIGNAL_APP_ID }}
-          ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
-        run: |
-          URL_OS="https://$(echo api onesignal com | tr ' ' .)/notifications"
-          curl --fail-with-body --request POST \
-            --url "$URL_OS" \
-            --header "Authorization: Key $ONESIGNAL_REST_API_KEY" \
-            --header "Content-Type: application/json" \
-            --header "accept: application/json" \
-            --data '{
-              "app_id": "'"$ONESIGNAL_APP_ID"'",
-              "included_segments": ["Sugerencias"],
-              "headings": {
-                "es": "🍊 Nueva sugerencia del día",
-                "en": "🍊 New suggestion of the day"
-              },
-              "contents": {
-                "es": "Ya tienes disponible la recomendación fresca de hoy en Frutería del Terreno.",
-                "en": "Today’s fresh recommendation is now available at Frutería del Terreno."
-              },
-              "url": "https://fruteriadelterreno.com"
-            }'        
+          git commit -m "chore: actualizar sugerencia del día automáticamente" || exit 0
+          git push

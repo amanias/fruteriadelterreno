@@ -25,7 +25,7 @@ jobs:
             --arg img "$URL_IMG" \
             '{
               app_id: $app_id,
-              included_segments: ["Usuarios Todos"],
+              included_segments: ["Sugerencias],
               headings: { es: "🍊 Sugerencia del día", en: "🍊 Fresh pick today" },
               contents: { es: $texto, en: $texto },
               url: "https://fruteriadelterreno.com",

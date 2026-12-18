@@ -261,9 +261,7 @@ main {
   }
 
   #panel-derecho {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
+    display: block;
     min-height: 0;
     overflow-x: hidden;
     overflow-y: auto;
@@ -272,6 +270,11 @@ main {
     scrollbar-width: thin;
     scrollbar-color: rgb(255 249 230 / 70%) transparent;
   }
+
+  #sugerencia-fija {
+    margin-top: 0.75rem;
+  }
+
 }
 
 @media (orientation: portrait) and (max-height: 34rem),
@@ -300,7 +303,7 @@ main {
     width: clamp(3rem, 12vmin, 5rem);
   }
 
-  #whatsapp-pedido .imagen > img {
+  #whatsapp-pedido .imagen>img {
     width: 100%;
     height: auto;
   }

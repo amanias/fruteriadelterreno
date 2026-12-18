@@ -1,4 +1,4 @@
-const CACHE_NAME = "fruteria-del-terreno-20261218174521";
+const CACHE_NAME = "fruteria-del-terreno-20261218194500";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -29,6 +29,13 @@ const APP_SHELL = [
   "./img/sugerencia-del-dia-480.avif",
   "./img/sugerencia-del-dia-960.avif",
   "./img/sugerencia-del-dia-1204.avif",
+  "./img/envio-del-dia.jpg",
+  "./img/envio-del-dia-480.jpg",
+  "./img/envio-del-dia-960.jpg",
+  "./img/envio-del-dia-1204.jpg",
+  "./img/envio-del-dia-480.avif",
+  "./img/envio-del-dia-960.avif",
+  "./img/envio-del-dia-1204.avif",
   "./img/whatsapp.svg"
 ];
 

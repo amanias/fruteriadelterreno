@@ -21,7 +21,11 @@ body {
 body::before {
   content: "";
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100lvh;
   z-index: -1;
   pointer-events: none;
   background-color: #d4c153;
@@ -154,6 +158,10 @@ main {
   margin-inline: auto;
 }
 
+#panel-derecho {
+  display: contents;
+}
+
 #fruteria {
   container-type: inline-size;
   display: flex;
@@ -200,13 +208,22 @@ main {
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
 }
 
-#fruteria-figura {
+#sugerencia-fija {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+#fruteria-figura,
+#fruteria-figura-envio {
   flex: 0 0 auto;
   gap: 1rem;
   width: 100%;
 }
 
-#fruteria-foto {
+#fruteria-foto,
+#fruteria-foto-envio {
   display: block;
   width: 100%;
 }
@@ -219,7 +236,8 @@ main {
   color: #fff9e6;
 }
 
-#fruteria .descripcion {
+#fruteria .descripcion,
+#sugerencia-fija .descripcion {
   width: 100%;
   font-size: 1.1rem;
   font-size: clamp(1.1rem, 4cqi, 1.5rem);
@@ -242,13 +260,19 @@ main {
     align-self: center;
   }
 
-  #fruteria {
+  #panel-derecho {
+    display: block;
+    min-height: 0;
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior-y: contain;
     scrollbar-gutter: stable;
     scrollbar-width: thin;
     scrollbar-color: rgb(255 249 230 / 70%) transparent;
+  }
+
+  #sugerencia-fija {
+    margin-top: 0.75rem;
   }
 
 }
@@ -264,11 +288,11 @@ main {
     text-decoration: none;
   }
 
-#whatsapp-pedido.enlace:visited,
-#whatsapp-pedido.enlace:hover,
-#whatsapp-pedido.enlace:active {
-  text-decoration: none;
-}
+  #whatsapp-pedido.enlace:visited,
+  #whatsapp-pedido.enlace:hover,
+  #whatsapp-pedido.enlace:active {
+    text-decoration: none;
+  }
 
   .imagen {
     width: clamp(3rem, 12vmin, 5rem);
@@ -279,7 +303,7 @@ main {
     width: clamp(3rem, 12vmin, 5rem);
   }
 
-  #whatsapp-pedido .imagen > img {
+  #whatsapp-pedido .imagen>img {
     width: 100%;
     height: auto;
   }

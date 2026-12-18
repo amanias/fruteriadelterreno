@@ -203,10 +203,8 @@ main {
 #sugerencia-fija {
   flex: 0 0 auto;
   width: 100%;
-  margin-top: 0.5rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid rgb(255 255 255 / 35%);
 }
+
 
 #fruteria-figura,
 #fruteria-figura-envio {

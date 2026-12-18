@@ -1,0 +1,39 @@
+name: Enviar Notificacion Push
+
+on:
+  workflow_dispatch:
+
+jobs:
+  notificar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar archivos del repositorio
+        uses: actions/checkout@v4
+
+      - name: Enviar a OneSignal
+        env:
+          ONESIGNAL_APP_ID: ${{ secrets.ONESIGNAL_APP_ID }}
+          ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
+        run: |
+          TEXTO=$(python3 -c 'import re, html; c = open("index.html", encoding="utf-8").read(); m = re.search(r"<p[^>]*id=[\"'\'']fruteria-sugerencia[\"'\''][^>]*>(.*?)</p>", c, re.S); print(html.unescape(re.sub(r"<[^>]+>", "", m.group(1))).strip() if m else "")')
+          URL_OS="https://api.onesignal.com/notifications"
+          URL_IMG="https://fruteriadelterreno.com/img/sugerencia-del-dia.jpg"
+          
+          jq -n \
+            --arg app_id "$ONESIGNAL_APP_ID" \
+            --arg texto "$TEXTO" \
+            --arg img "$URL_IMG" \
+            '{
+              app_id: $app_id,
+              included_segments: ["Usuarios Todos"],
+              headings: { es: "🍊 Sugerencia del día", en: "🍊 Fresh pick today" },
+              contents: { es: $texto, en: $texto },
+              url: "https://fruteriadelterreno.com",
+              big_picture: $img,
+              chrome_web_image: $img
+            }' > payload.json
+
+          curl --fail-with-body -s -X POST "$URL_OS" \
+            -H "Content-Type: application/json; charset=utf-8" \
+            -H "Authorization: Key $ONESIGNAL_REST_API_KEY" \
+            -d @payload.json

@@ -21,7 +21,11 @@ body {
 body::before {
   content: "";
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100lvh;
   z-index: -1;
   pointer-events: none;
   background-color: #d4c153;
@@ -154,6 +158,10 @@ main {
   margin-inline: auto;
 }
 
+#panel-derecho {
+  display: contents;
+}
+
 #fruteria {
   container-type: inline-size;
   display: flex;
@@ -201,10 +209,11 @@ main {
 }
 
 #sugerencia-fija {
-  flex: 0 0 auto;
-  width: 100%;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
 }
-
 
 #fruteria-figura,
 #fruteria-figura-envio {
@@ -227,7 +236,8 @@ main {
   color: #fff9e6;
 }
 
-#fruteria .descripcion {
+#fruteria .descripcion,
+#sugerencia-fija .descripcion {
   width: 100%;
   font-size: 1.1rem;
   font-size: clamp(1.1rem, 4cqi, 1.5rem);
@@ -250,7 +260,11 @@ main {
     align-self: center;
   }
 
-  #fruteria {
+  #panel-derecho {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: 0;
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior-y: contain;
@@ -258,7 +272,6 @@ main {
     scrollbar-width: thin;
     scrollbar-color: rgb(255 249 230 / 70%) transparent;
   }
-
 }
 
 @media (orientation: portrait) and (max-height: 34rem),
@@ -272,11 +285,11 @@ main {
     text-decoration: none;
   }
 
-#whatsapp-pedido.enlace:visited,
-#whatsapp-pedido.enlace:hover,
-#whatsapp-pedido.enlace:active {
-  text-decoration: none;
-}
+  #whatsapp-pedido.enlace:visited,
+  #whatsapp-pedido.enlace:hover,
+  #whatsapp-pedido.enlace:active {
+    text-decoration: none;
+  }
 
   .imagen {
     width: clamp(3rem, 12vmin, 5rem);

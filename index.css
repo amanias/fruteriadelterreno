@@ -132,11 +132,21 @@ main {
   width: min(100%, 36rem);
 }
 
-#whatsapp-pedido {
+#whatsapp-pedido,
+#whatsapp-envio {
   display: grid;
   width: 100%;
   min-height: 0;
   place-items: center;
+}
+
+#whatsapp-envio {
+  border-radius: 0.75rem;
+}
+
+#whatsapp-envio:focus-visible {
+  outline: 3px solid #fff9e6;
+  outline-offset: 3px;
 }
 
 .pedido-texto {
